@@ -1,0 +1,75 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FunFit</title><link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--tx:#14213d;--ac:#ffc400}
+@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1c2740;--tx:#eef2ff}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui;padding:16px;max-width:520px;margin:auto}
+h1{font:italic 900 44px system-ui;border-bottom:8px solid var(--ac);margin:8px 0 20px}
+section{background:var(--card);padding:16px;border-radius:8px;margin-bottom:16px}
+input,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin:5px 0;border-radius:6px;border:1px solid #8894ab}
+button{background:var(--ac);color:#14213d;border:0;font-weight:700}
+.alt{background:none;color:var(--tx);border:1px solid #8894ab}
+pre{white-space:pre-wrap;font:inherit}[hidden]{display:none}
+</style>
+<h1>FunFit</h1><p id="msg" role="status"></p>
+<section id="login" hidden><input id="nome" placeholder="Nome (só no cadastro)"><input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (mín. 6)">
+<button id="entrar">Entrar</button><button id="criar" class="alt">Criar conta</button></section>
+<div id="app" hidden>
+<section id="espera" hidden>Seu cadastro está aguardando liberação do professor.</section>
+<div id="aluno" hidden><section><h2>Treinos</h2><div id="lista"></div><button id="avisar">Ativar aviso das 20h</button></section></div>
+<div id="admin" hidden>
+<section><h2>Enviar treino</h2><input id="data" type="date"><textarea id="texto" rows="8" placeholder="Aquecimento, força, WOD..."></textarea><button id="salvar">Publicar treino</button></section>
+<section><h2>Alunos</h2><div id="alunos"></div></section></div>
+<button id="sair" class="alt">Sair</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient('https://sdzsqqnkdijwfwrgpepr.supabase.co','sb_publishable_KnXg6IOK6ekrVo6sf43B1w_xej1Nth6');
+const VAPID='BJIJvvtjdzAisc_YImNgLEw9ElfAsQEMYMG9KATzL6X1xCzJSAuDmZwI2tKfBshLVn4VLXgF98rgfe6Gkt2dO4Y',$=i=>document.getElementById(i),diz=t=>$('msg').textContent=t;
+const dia=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv');
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
+let eu;
+async function iniciar(){
+ const {data:{session}}=await db.auth.getSession();
+ $('login').hidden=!!session;$('app').hidden=!session;if(!session)return;
+ const {data,error}=await db.from('perfis').select('*').eq('id',session.user.id).single();
+ if(error)return diz(error.message);
+ eu=data;const ok=eu.status==='ok';
+ $('espera').hidden=ok;$('aluno').hidden=!ok;$('admin').hidden=!eu.admin;
+ if(ok)treinos();if(eu.admin){$('data').value=dia(1);carregar();alunos()}
+}
+async function treinos(){
+ const {data,error}=await db.from('treinos').select('*').gte('data',dia(0)).order('data').limit(7);
+ if(error)return diz(error.message);
+ $('lista').replaceChildren(...data.flatMap(t=>[el('h3',t.data.split('-').reverse().join('/')),el('pre',t.texto)]));
+ if(!data.length)$('lista').textContent='Nenhum treino publicado ainda.';
+}
+async function carregar(){const {data}=await db.from('treinos').select('texto').eq('data',$('data').value).maybeSingle();$('texto').value=data?.texto||''}
+async function alunos(){
+ const {data,error}=await db.from('perfis').select('*').eq('admin',false).order('status',{ascending:false}).order('nome');
+ if(error)return diz(error.message);
+ $('alunos').replaceChildren(...data.map(a=>{
+  const d=el('div','');d.append(el('p',a.nome+': '+{pend:'pendente',ok:'liberado',bloq:'bloqueado'}[a.status]));
+  const b=el('button',a.status==='ok'?'Bloquear':'Liberar');
+  b.onclick=async()=>{const {error}=await db.from('perfis').update({status:a.status==='ok'?'bloq':'ok'}).eq('id',a.id);error?diz(error.message):alunos()};
+  d.append(b);return d}));
+}
+$('entrar').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('senha').value});error?diz(error.message):(diz(''),iniciar())};
+$('criar').onclick=async()=>{if(!$('nome').value.trim())return diz('Preencha o nome.');
+ const {data,error}=await db.auth.signUp({email:$('email').value,password:$('senha').value,options:{data:{nome:$('nome').value.trim()}}});
+ if(error)return diz(error.message);data.session?iniciar():diz('Confirme no seu e-mail e depois entre.')};
+$('sair').onclick=async()=>{const s=await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
+ if(s){await db.from('inscricoes').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}
+ await db.auth.signOut();location.reload()};
+$('data').onchange=carregar;
+$('salvar').onclick=async()=>{if(!$('data').value||!$('texto').value.trim())return diz('Preencha a data e o treino.');
+ const {error}=await db.from('treinos').upsert({data:$('data').value,texto:$('texto').value});diz(error?error.message:'Treino publicado.');if(!error)treinos()};
+$('avisar').onclick=async()=>{try{
+ if(!('PushManager' in window))return diz('No iPhone: Compartilhar > Adicionar à Tela de Início e abra pelo ícone.');
+ if(await Notification.requestPermission()!=='granted')return diz('Permita as notificações nos ajustes.');
+ await navigator.serviceWorker.register('sw.js');const r=await navigator.serviceWorker.ready;
+ const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:VAPID});
+ const {error}=await db.from('inscricoes').upsert({endpoint:s.endpoint,user_id:eu.id,sub:s.toJSON()});
+ diz(error?error.message:'Aviso ativado.')}catch(e){diz(e.message)}};
+iniciar();
+</script></html>
