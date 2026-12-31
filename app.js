@@ -169,8 +169,8 @@ async function inscrever(){
  const s=v||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:VAPID});
  const {error}=await db.from('inscricoes').upsert({endpoint:s.endpoint,user_id:eu.id,sub:s.toJSON()});
  if(error)throw error;$('pedir').hidden=true}
-async function conferirAviso(){$('pedir').hidden=false;
- if(window.Notification?.permission==='granted')try{await inscrever()}catch(e){diz('Aviso não ativado: '+e.message)}}
+async function conferirAviso(){$('pedir').hidden=window.Notification?.permission==='granted';
+ if(window.Notification?.permission==='granted')try{await inscrever()}catch(e){$('pedir').hidden=false;diz('Aviso não ativado: '+e.message)}}
 async function treinos(){
  const {data,error}=await db.from('treinos').select('*').gte('data',dia(0)).order('data').limit(7);
  if(error)return diz(error.message);
@@ -254,7 +254,7 @@ $('salvar').onclick=async()=>{const quem=$('quem').value,data=$('data').value,te
  const t=db.from(quem?'treinos_aluno':'treinos');
  const {error}=!texto?await t.delete().eq('aluno_id',quem).eq('data',data):await t.upsert(quem?{aluno_id:quem,data,texto}:{data,texto},quem?{onConflict:'aluno_id,data'}:undefined);
  diz(error?error.message:texto?'Treino publicado.':'Treino do aluno removido.');if(!error){caixas().forEach(c=>c.dataset.salvo=c.value.trim());treinos();publicados();quemVai();
-  if(texto){const r=await db.functions.invoke('avisar-treino',{body:{aluno_id:quem||null}});
+  if(texto){diz('Treino publicado. Avisando os alunos…');const r=await db.functions.invoke('avisar-treino',{body:{aluno_id:quem||null}});
    diz(r.error?'Treino publicado, mas o aviso não foi enviado.':`Treino publicado. Aviso enviado para ${r.data.enviados} aparelho(s).`)}}};
 $('avisar').onclick=async()=>{try{
  if(!('PushManager' in window))return diz('No iPhone: Compartilhar > Adicionar à Tela de Início e abra pelo ícone.');
