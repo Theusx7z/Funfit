@@ -1,0 +1,87 @@
+:root{color-scheme:dark}
+body{margin:0 auto;max-width:520px;background:radial-gradient(ellipse at 50% -15%,#1b2a4a 0%,#0b1020 48%);color:#eef2ff;font:16px -apple-system,system-ui;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 104px)}
+*{-webkit-tap-highlight-color:transparent}button,input,textarea,select{transition:background .18s,border-color .18s,transform .12s}button:active{transform:scale(.98)}button:disabled{opacity:.45}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font:italic 900 38px system-ui;margin:0;letter-spacing:-1px}h1 b{color:#ff7a1a}
+h2{font-size:22px;margin:24px 0 12px;letter-spacing:-.4px}p{line-height:1.5}header{padding:5px 0 12px}header h1{font-size:40px;text-shadow:0 8px 28px #0005}
+input,textarea,button,select{box-sizing:border-box;width:100%;font:inherit;padding:15px;margin:5px 0;border-radius:14px;border:1px solid #2b365a;background:#151d35;color:#eef2ff}
+button{background:#ff7a1a;color:#0b1020;border:0;font-weight:800}
+.alt{background:#151d35;color:#eef2ff}header button{width:auto;padding:8px 14px;font-size:14px}
+.card{background:linear-gradient(145deg,#18223d,#131b31);border:1px solid #263452;border-radius:20px;padding:18px;margin-bottom:13px;box-shadow:0 12px 30px #0002}
+.card:first-child{border-left:5px solid #ff7a1a}
+.card h3{margin:0 0 8px;color:#ff7a1a}pre{white-space:pre-wrap;font:inherit;line-height:1.6;margin:0}
+#dias{display:flex;gap:8px;overflow-x:auto}
+#dias button{flex:0 0 62px;padding:10px 0;background:#151d35;color:#eef2ff;line-height:1.3}
+#dias button.on,nav button.on{background:#ff7a1a;color:#0b1020}
+.aluno{display:flex;align-items:center;gap:12px}.aluno div{flex:1}.aluno small{display:block;opacity:.6}.aluno button{width:auto;padding:10px 14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;max-width:520px;margin:auto;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:#0b1020ed;border-top:1px solid #263452;backdrop-filter:blur(18px);z-index:5}
+nav button{background:transparent;color:#aab5d0;min-height:48px;font-size:13px;padding:10px 6px}nav button.on{box-shadow:0 5px 18px #ff7a1a30} .presence-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.presence-actions button{margin:0;padding:13px 8px}.presence-actions .yes{background:#b8f36a;color:#10200b}.presence-actions .no{background:#263451;color:#eef2ff;border:1px solid #3a4a6b}.presence-actions .selected{outline:2px solid #fff;outline-offset:2px}.presence-note{font-size:12px;color:#aab5d0;margin-top:10px}.eyebrow{font-size:11px;letter-spacing:1.4px;color:#aab5d0;font-weight:800}.hero{background:linear-gradient(135deg,#26385d,#17223d);border:1px solid #35496e;border-radius:22px;padding:20px;margin:16px 0}.hero strong{color:#ff7a1a}.status-pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#273858;color:#dce5ff;font-size:12px;font-weight:750}.empty{padding:20px;text-align:center;color:#aab5d0;border:1px dashed #35466c;border-radius:16px}
+#msg:not(:empty){background:#202d4b;border:1px solid #35466c;padding:12px;border-radius:14px;line-height:1.4}
+.card[role=button]{cursor:pointer}.card small{opacity:.6}
+dialog{box-sizing:border-box;width:100%;max-width:520px;height:100%;max-height:100%;margin:auto;border:0;background:#0b1020;color:#eef2ff;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+.mov{display:flex;align-items:center;gap:12px;background:#151d35;border-radius:14px;padding:10px;margin:8px 0;line-height:1.4}
+.chips{display:flex;gap:8px;overflow-x:auto}.chips button{width:auto;flex:none}
+.aluno{flex-wrap:wrap}.aluno input{flex:1;width:auto;min-width:0;padding:8px}.venc{color:#ff7b7b}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.stat{background:#151d35;border:1px solid #2b365a;border-radius:16px;padding:14px;min-width:0}.stat strong{display:block;font-size:23px;color:#ff7a1a;margin-top:5px}.stat small{color:#aab5d0}.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-title h2{margin:22px 0 10px}.mini{width:auto;padding:8px 12px;font-size:12px}.medals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.medal{background:#151d35;border:1px solid #2b365a;border-radius:15px;padding:13px}.medal .emoji{font-size:25px}.medal.locked{opacity:.42;filter:grayscale(1)}.profile-head{display:flex;align-items:center;gap:14px}.avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#ff7a1a;color:#0b1020;font-weight:900;font-size:23px;flex:none}.timer-modes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.timer-modes button{margin:0;padding:11px 5px}.timer-modes button.on{background:#ff7a1a;color:#0b1020}.muted{color:#aab5d0;font-size:13px}.progress-track{height:8px;border-radius:20px;background:#293654;overflow:hidden;margin:9px 0}.progress-track span{display:block;height:100%;background:#ff7a1a;border-radius:20px;width:0}.notice{border:1px solid #35466c;background:#1a2743;border-radius:14px;padding:13px;margin:10px 0}.presence-actions button{min-height:48px}[hidden]{display:none!important}
+
+/* FunFit motion pack: leve, fluido e amigável a acessibilidade */
+@keyframes ffRise{from{opacity:0;transform:translate3d(0,16px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes ffGlow{0%,100%{box-shadow:0 12px 30px #0002}50%{box-shadow:0 14px 34px #ff7a1a18,0 12px 30px #0002}}
+@keyframes ffPop{0%{transform:scale(.92);opacity:.5}65%{transform:scale(1.045)}100%{transform:scale(1);opacity:1}}
+@keyframes ffShine{0%{background-position:150% 0}100%{background-position:-150% 0}}
+.card,.hero,.stat,.medal,.notice{animation:ffRise .48s cubic-bezier(.2,.75,.25,1) both}
+.hero{animation:ffRise .55s cubic-bezier(.2,.75,.25,1) both,ffGlow 5s ease-in-out 1s infinite}
+.card:nth-of-type(2n),.stat:nth-child(2n),.medal:nth-child(2n){animation-delay:.06s}
+button{position:relative;overflow:hidden;transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .2s,background .2s,box-shadow .2s}
+button:active{transform:scale(.955);filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #ff7a1a;outline-offset:3px}
+nav button{transition:transform .2s,background .2s,color .2s}nav button.on{animation:ffPop .28s ease-out}
+.status-pill{transition:background .25s,transform .25s}
+.presence-actions .selected{animation:ffPop .3s ease-out;box-shadow:0 0 0 4px #ff7a1a20}
+.progress-track span{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+#relogio{font-variant-numeric:tabular-nums;text-shadow:0 0 24px #ff7a1a25;transition:transform .2s}
+.medal:not(.locked){border-color:#806a25;box-shadow:inset 0 0 24px #ff7a1a0d}
+.medal:not(.locked) .emoji{display:inline-block;animation:ffPop .5s ease-out}
+#msg:not(:empty){animation:ffRise .25s ease-out}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Capa com foto, contato e aviso de pagamento */
+.capa{position:relative;overflow:hidden;border-radius:24px;min-height:250px;display:flex;align-items:flex-end;padding:20px;margin-bottom:13px;background:#1b2a4a}
+.capa::before{content:"";position:absolute;inset:0;background:url(treino.jpg) center/cover,url('https://images.unsplash.com/photo-1513352098199-8ccf457b35a8?w=1000&q=70&auto=format&fit=crop') center/cover,radial-gradient(circle at 80% 20%,#ff7a1a55,transparent 45%),linear-gradient(135deg,#25365f,#101830);animation:ffZoom 14s ease-in-out infinite alternate}
+.capa::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,#0b1020ee)}
+.capa>div{position:relative;z-index:1}.capa h2{font-size:30px;margin:0 0 4px}.capa strong{color:#ff7a1a}.capa p{margin:0;color:#dbe3f5}
+a.zap{display:block;text-align:center;text-decoration:none;background:#25d366;color:#06210f;font-weight:800;padding:14px;border-radius:14px;margin-top:12px}
+.cobranca{border:1px solid #ff6b6b;background:linear-gradient(145deg,#3a1a27,#1c1426)}
+.cobranca h3{color:#ff8f8f!important}.cobranca a.zap{animation:ffPulse 1.8s ease-out infinite}
+@keyframes ffZoom{to{transform:scale(1.12)}}
+@keyframes ffPulse{0%{box-shadow:0 0 0 0 #25d36699}100%{box-shadow:0 0 0 14px #25d36600}}
+@keyframes ffTela{from{opacity:0;transform:translateX(18px)}}
+#alunoTreinos,#turma,#alunoRecordes,#perfil,#pub,#gente{animation:ffTela .3s ease-out}
+
+.figura{flex:0 0 120px;height:120px;border-radius:12px;overflow:hidden;background:#fff}
+.figura svg,.figura img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* Professor e biblioteca */
+#pub h2,#gente h2{margin-top:26px}
+#resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.pubcard .acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+button.perigo{background:#4a1d28;color:#ff9a9a;border:1px solid #ff6b6b}
+.biblioteca{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.biblioteca .ex{margin:0;padding:8px;background:#1b2440;color:#eef2ff;display:flex;flex-direction:column;gap:8px;justify-content:flex-end;min-height:56px;animation:ffSobe .4s ease-out both}
+.biblioteca .figura{flex:none;width:100%;height:120px}
+@keyframes ffSobe{from{opacity:0;transform:translateY(20px) scale(.94)}}
+
+/* Puxar para a esquerda para apagar */
+.swipe{position:relative;margin-bottom:13px}
+.swipe>.card,.swipe>textarea{box-sizing:border-box;position:relative;z-index:1;display:block;width:100%;margin:0;touch-action:pan-y;animation:none;transition:transform .2s ease-out}
+.swipe.arrastando>.card,.swipe.arrastando>textarea{transition:none}
+.swipe>.card:first-child{border-left-width:1px}
+.swipe>button.swipe-del{position:absolute;top:0;bottom:0;right:0;width:88px;height:100%;margin:0;padding:6px;font-size:14px;background:#d93a45;color:#fff;visibility:hidden}
+.swipe.puxado>button.swipe-del{visibility:visible}
+/* Quem vai */
+.grupo{margin-top:10px}.grupo p{margin:3px 0 0;color:#c2cce2}.vao strong{color:#b8f36a}.naovao strong{color:#ff8f8f}.sem strong{color:#aab5d0}
+
+/* WhatsApp na tela inicial */
+a.zap.zapcard{display:flex;align-items:center;gap:14px;text-align:left;margin:0 0 13px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#25d366,#0f9d58);color:#fff;box-shadow:0 10px 24px #25d36640}
+.zapcard svg{width:30px;height:30px;flex:none;padding:9px;border-radius:50%;background:#ffffff33}
+.zapcard span{flex:1;min-width:0}.zapcard strong{display:block;font-size:17px}.zapcard small{display:block;font-weight:500;opacity:.92}
+.zapcard b{font-size:30px;line-height:1}
