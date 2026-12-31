@@ -253,7 +253,9 @@ $('salvar').onclick=async()=>{const quem=$('quem').value,data=$('data').value,te
  if(!data||(!texto&&!quem))return diz('Preencha o treino.');
  const t=db.from(quem?'treinos_aluno':'treinos');
  const {error}=!texto?await t.delete().eq('aluno_id',quem).eq('data',data):await t.upsert(quem?{aluno_id:quem,data,texto}:{data,texto},quem?{onConflict:'aluno_id,data'}:undefined);
- diz(error?error.message:texto?'Treino publicado.':'Treino do aluno removido.');if(!error){caixas().forEach(c=>c.dataset.salvo=c.value.trim());treinos();publicados();quemVai()}};
+ diz(error?error.message:texto?'Treino publicado.':'Treino do aluno removido.');if(!error){caixas().forEach(c=>c.dataset.salvo=c.value.trim());treinos();publicados();quemVai();
+  if(texto){const r=await db.functions.invoke('avisar-treino',{body:{aluno_id:quem||null}});
+   diz(r.error?'Treino publicado, mas o aviso não foi enviado.':`Treino publicado. Aviso enviado para ${r.data.enviados} aparelho(s).`)}}};
 $('avisar').onclick=async()=>{try{
  if(!('PushManager' in window))return diz('No iPhone: Compartilhar > Adicionar à Tela de Início e abra pelo ícone.');
  if(await Notification.requestPermission()!=='granted')return diz(Notification.permission==='denied'?'As notificações estão bloqueadas. Apague o ícone do FunFit, adicione de novo à Tela de Início e toque em Permitir.':'Toque no botão de novo e escolha Permitir.');
