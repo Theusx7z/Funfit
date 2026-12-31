@@ -11,7 +11,7 @@ const FRASES=['Um treino de cada vez.','Constância vence intensidade.','Caprich
 function zap(texto,msg){const a=el('a',texto);a.className='zap';a.target='_blank';a.rel='noopener';a.href='https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg);return a}
 function telaInicial(){
  $('frase').textContent=FRASES[new Date().getDate()%FRASES.length];
- $('academia').replaceChildren(el('h3','Horários da academia'),el('pre',HORARIOS));
+ $('academia').replaceChildren(el('h3','Horários do box'),el('pre',HORARIOS));
  const z=zap('','Olá, professor! Sou '+eu.nome+' e queria tirar uma dúvida.');z.classList.add('zapcard');z.id='zapcard';
  z.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span><strong>Falar com o professor</strong><small>Tire dúvidas pelo WhatsApp</small></span><b>›</b>';
  $('zapcard')?.remove();document.querySelector('#alunoTreinos .capa').after(z);
@@ -251,10 +251,13 @@ $('sair').onclick=async()=>{const s=await (await navigator.serviceWorker?.getReg
 $('data').onchange=carregar;
 $('salvar').onclick=async()=>{const quem=$('quem').value,data=$('data').value,texto=caixas().map(c=>c.value.trim()).filter(Boolean).join('\n---\n');
  if(!data||(!texto&&!quem))return diz('Preencha o treino.');
+ // nome do aviso: primeira linha dos treinos novos ou alterados
+ const mudados=caixas().filter(c=>c.value.trim()&&c.value.trim()!==c.dataset.salvo.trim());
+ const nome=(mudados.length?mudados:caixas().filter(c=>c.value.trim())).map(c=>c.value.trim().split('\n')[0]).join(' + ').slice(0,80);
  const t=db.from(quem?'treinos_aluno':'treinos');
  const {error}=!texto?await t.delete().eq('aluno_id',quem).eq('data',data):await t.upsert(quem?{aluno_id:quem,data,texto}:{data,texto},quem?{onConflict:'aluno_id,data'}:undefined);
  diz(error?error.message:texto?'Treino publicado.':'Treino do aluno removido.');if(!error){caixas().forEach(c=>c.dataset.salvo=c.value.trim());treinos();publicados();quemVai();
-  if(texto){diz('Treino publicado. Avisando os alunos…');const r=await db.functions.invoke('avisar-treino',{body:{aluno_id:quem||null}});
+  if(texto){diz('Treino publicado. Avisando os alunos…');const r=await db.functions.invoke('avisar-treino',{body:{aluno_id:quem||null,nome}});
    diz(r.error?'Treino publicado, mas o aviso não foi enviado.':`Treino publicado. Aviso enviado para ${r.data.enviados} aparelho(s).`)}}};
 $('avisar').onclick=async()=>{try{
  if(!('PushManager' in window))return diz('No iPhone: Compartilhar > Adicionar à Tela de Início e abra pelo ícone.');
