@@ -1,0 +1,22 @@
+body.fixo{height:100vh;height:100dvh;min-height:0!important;overflow:hidden;display:flex;flex-direction:column}
+body.fixo #app,body.fixo #aluno,body.fixo #admin,body.fixo #alunoTreinos{flex:1;min-height:0;display:flex;flex-direction:column}
+body.fixo [hidden]{display:none!important}
+body.fixo:has(#login:not([hidden])) #login{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0}
+body.fixo:has(#login:not([hidden]))::before{animation:none}
+.inicio{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-bottom:84px}
+#alunoTreinos:not(.lista)>:not(#inicioAluno),#alunoTreinos.lista>#inicioAluno,#alunoTreinos.admin{display:none!important}
+#alunoTreinos:not(.lista)>#voltar{display:none}
+.inicio .f{flex:1;min-height:0;border-radius:24px;overflow:hidden;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:linear-gradient(transparent 55%,#0b1020ee),url(fundo-treinos.jpg) center 15%/cover}
+.inicio h2{margin:0;font-style:italic;font-weight:900;text-transform:uppercase}
+.inicio .t{align-self:flex-start;background:#ff7a1a;color:#0b1020;font-weight:800;font-size:13px;padding:6px 10px;border-radius:10px;transform:rotate(-2deg)}
+.inicio .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inicio .q{height:min(112px,14vh);margin:0;border-radius:20px;padding:10px 13px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;font-size:12px;background:#182240;color:#fff}
+.inicio .q i{font-style:normal;font-size:24px}.inicio .q strong{display:block;font-size:15px}
+.inicio .q.o{background:#ff7a1a;color:#0b1020}.inicio .q.y{background:#ffc400;color:#0b1020}.inicio .q.v{background:#17a655}
+.inicio .travada .q:not(.v){opacity:.4}
+.pausa{background:#3a1c24;border:2px solid #ff5a4f;border-radius:20px;padding:12px}.pausa p{margin:4px 0}.pausa button{margin:8px 0 0}
+body.fixo #pedir{padding:0;margin:0 0 8px;background:none;border:0}body.fixo #pedir p{display:none}
+#pix{background:#0b1020;color:#eef2ff;border:0;width:100%;max-width:520px}#qr img{width:190px;border-radius:12px}#pix .card{text-align:center}
+body.fixo{box-sizing:border-box;padding-bottom:12px!important;margin-top:0;margin-bottom:0}html:has(body.fixo){overflow:hidden}
+body.fixo #aluno:has(>#alunoTreinos.admin){flex:0}#alunoTreinos.admin~nav{display:none}
+.inicio:has(.pausa) .f{display:none}
