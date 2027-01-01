@@ -55,7 +55,7 @@ const mostrar=()=>topo.innerHTML=`<b>Valor por mês</b><strong>${reais(cfg.valor
 // menu dos três risquinhos (professor)
 const burger=el('button','');burger.id='burger';burger.setAttribute('aria-label','Abrir menu');burger.innerHTML='<i></i><i></i><i></i>';document.querySelector('header').append(burger);
 const menu=el('dialog','');menu.id='menu';document.body.append(menu);
-const capa=div('capa-menu','<h2>Fala, Professor!</h2><span class="t">Pra onde vamos? 🔥</span>'),x=el('button','✕'),itens=div('itens');x.className='x';x.setAttribute('aria-label','Fechar menu');x.onclick=()=>menu.close();capa.append(x);
+const capa=div('capa-menu','<h2>Fala, Professor!</h2><span class="t">Pra onde vamos? 🔥</span>'),x=el('button','✕'),itens=div('itens');x.className='x';x.setAttribute('aria-label','Fechar menu');x.onclick=()=>menu.close();const marca=div('marca','Fun<b>Fit</b>');capa.append(marca,x);menu.tabIndex=-1;menu.setAttribute('autofocus','');
 const item=(c,i,t,s,fn)=>tile(c,i,t,s,()=>{menu.close();fn()});
 const fora=el('button','Sair da conta');fora.className='fora';fora.onclick=()=>{menu.close();$('sair').click()};
 itens.append(item('o larga','📝','Publicar treino','Monte o desafio',()=>ir(1)),item('','🏠','Início','Tela principal',()=>ir(0)),item('y','✅','Quem vai','Presenças',()=>ir(2,'quem')),item('','👥','Alunos','Sua turma',()=>ir(2,'alunos')),item('v','💰','Mensalidade','Valor e Pix',()=>ir(2,'mens')),fora);
@@ -80,6 +80,6 @@ function ajustar(){
  document.body.classList.toggle('fixo',login||casa);
  document.body.classList.toggle('prof',!!eu?.admin&&!$('app').hidden)}
 // tela parada: sem puxar para cima e para baixo
-document.addEventListener('touchmove',e=>{if(document.body.classList.contains('fixo')&&!e.target.closest('dialog,textarea')&&document.activeElement?.tagName!=='INPUT')e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(document.body.classList.contains('fixo')&&(e.target.closest('#menu')||!e.target.closest('dialog,textarea'))&&document.activeElement?.tagName!=='INPUT')e.preventDefault()},{passive:false});
 new MutationObserver(ajustar).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});ajustar();
 })();

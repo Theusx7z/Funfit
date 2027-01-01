@@ -48,3 +48,12 @@ body.prof #burger{display:flex}body.prof #sair,body.prof #admin>nav{display:none
 .valor{border-radius:24px;padding:16px 18px;margin-bottom:12px;background:linear-gradient(135deg,#ff7a1a,#ffc400);color:#0b1020}.valor strong{display:block;font:italic 900 40px system-ui}
 #valorBox label{display:block;margin-top:8px;font-size:13px;color:#aab5d0}
 #alunos .aluno{display:grid;grid-template-columns:1fr 1fr;gap:8px}#alunos .aluno>div{grid-column:1/-1}#alunos .aluno>button,#alunos .aluno>input{width:100%;margin:0}#alunos .aluno>button:last-child{grid-column:1/-1}
+
+/* menu parado, sem rolagem */
+#menu{overflow:hidden;touch-action:none;outline:0;height:100dvh}
+#menu[open]{display:flex;flex-direction:column}
+#menu .capa-menu{flex:1;min-height:0;height:auto;overflow:hidden}
+#menu .itens{flex:none;gap:8px}
+#menu .itens .q{min-height:0;height:min(104px,12.5vh)}
+#menu .itens .fora{min-height:40px;padding:8px}
+.marca{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:18px;font:italic 900 38px system-ui;letter-spacing:-1px;text-shadow:0 2px 12px #000}.marca b{color:#ff7a1a}
