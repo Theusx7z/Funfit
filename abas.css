@@ -1,0 +1,28 @@
+body{position:relative}
+body:has(#turma:not([hidden])):has(#pedir[hidden]) header{position:absolute;top:env(safe-area-inset-top);left:16px;right:16px;z-index:2;padding-top:14px}
+.tcapa{height:230px;margin:0 -16px;padding:16px 20px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(#0000 40%,#0b1020),url(foto-quemvai.jpg) center 24%/cover}
+body:has(#pedir[hidden]) .tcapa{margin-top:calc(-1*(env(safe-area-inset-top) + 75px));height:270px}
+.tcapa[data-aba="1"]{background-image:linear-gradient(#0000 40%,#0b1020),url(foto-alunos.jpg)}
+.tcapa[data-aba="2"]{background-image:linear-gradient(#0000 40%,#0b1020),url(fundo-entrada.jpg)}
+.tcapa b{color:#ff7a1a;font-size:13px}.tcapa h2{margin:0;font:italic 900 40px/1.1 system-ui;overflow-wrap:anywhere}
+.tabas{display:flex;gap:18px;border-bottom:1px solid #263452;margin-bottom:14px}
+.tabas button{width:auto;margin:0;padding:12px 2px;border-radius:0;background:none;color:#aab5d0;border-bottom:3px solid transparent}
+.tabas button.on{color:#fff;border-bottom-color:#ff7a1a}
+#turma .card{background:none;border:0;border-radius:0;box-shadow:none;padding:6px 0 14px}
+#turma .card h3{color:#eef2ff;font-size:17px}
+.ex-linha{display:flex;gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid #222d4d}.ex-linha b{min-width:76px;font-size:21px;color:#ff7a1a}
+#turma .presence-actions{grid-template-columns:1fr}
+#turma .presence-actions .yes{background:#ff7a1a;color:#0b1020;font-size:17px}#turma .presence-actions .yes.selected{background:#b8f36a}
+#turma .presence-actions .no{background:none;border:0}#turma .presence-actions .no.selected{outline:1px solid #aab5d0}
+.chips{margin-top:8px}.chips button{flex:1;background:none;color:#eef2ff;border:1px solid #33416a;border-radius:30px}.chips button.on{background:#eef2ff;color:#0b1020}
+#turma .card:has(>input){display:grid;grid-template-columns:1fr auto;column-gap:8px}#turma .card:has(>input)>*{grid-column:1/-1;min-width:0}
+#turma .card:has(>input:nth-child(2))>input:nth-child(2){grid-column:1}#turma .card:has(>input:nth-child(2))>input:nth-child(2)+button{grid-column:2;width:auto}
+#turma .card>input:nth-child(2)+button~button{background:none;color:#aab5d0}
+#turma .card>.mais{grid-column:1/-1}#turma .card:has(>.mais):not(.aberto)>:is(input,.mais~button){display:none}#turma .card.aberto>.mais{display:none}
+#turma .card:has(>.mais)>input{grid-column:1/-1}
+#turma .tpainel:nth-of-type(n)>.card:first-child{border:0}
+.grande{font:italic 900 120px/1 system-ui;color:#ff7a1a;text-align:center}.grande+p{text-align:center;font-weight:800;margin:0 0 14px}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dois>div{background:#151d35;border-radius:16px;padding:14px}.dois b{display:block;font-size:28px}
+#turma button[role=switch]{width:58px;height:34px;min-height:34px;padding:3px;border-radius:20px;background:#33416a;font-size:0;display:flex}
+#turma button[role=switch]::after{content:'';width:28px;height:28px;border-radius:50%;background:#fff}
+#turma button[role=switch][aria-checked=true]{background:#3ecf6a;justify-content:flex-end}
