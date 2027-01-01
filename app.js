@@ -416,6 +416,13 @@ async function apagarUm(data,quem,texto){
  treinos();publicados();quemVai();diz('Treino apagado.');return true}
 
 // Enter entra na conta; tocar no aviso abre "Minha turma"
-['email','senha'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('entrar').click()}));
+['email','senha'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$($('criar').hidden?'entrar':'criar').click()}));
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='#turma'&&eu&&!eu.admin&&eu.status==='ok'){$('treino').close();abaAluno(1)}});
 let someMsg;new MutationObserver(()=>{clearTimeout(someMsg);someMsg=setTimeout(()=>diz(''),6000)}).observe($('msg'),{childList:true});
+
+// Alterna entre a tela de entrar e a de cadastro
+$('trocar').onclick=()=>{const novo=$('criar').hidden;diz('');
+ $('nome').hidden=$('criar').hidden=!novo;$('entrar').hidden=$('esqueci').hidden=novo;
+ $('tituloLogin').textContent=novo?'Criar conta':'Bora treinar';
+ $('senha').placeholder=novo?'Crie uma senha (mín. 6)':'Senha';$('senha').autocomplete=novo?'new-password':'current-password';
+ $('trocar').textContent=novo?'Já tenho login':'Não tem login? Clique aqui'};

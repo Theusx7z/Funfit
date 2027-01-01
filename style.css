@@ -92,3 +92,17 @@ input:focus,textarea:focus,select:focus{outline:2px solid #ff7a1a;border-color:t
 button:focus-visible,.card:focus-visible{outline:2px solid #fff;outline-offset:2px}
 button{min-height:46px;cursor:pointer;touch-action:manipulation}
 #login{margin-top:6vh}#login h2{font-size:32px}
+
+/* v5: foto na tela de entrada (só enquanto o login está aberto) */
+body:has(#login:not([hidden])){position:relative;z-index:0;min-height:100vh;overflow-x:hidden;background:#0b1020!important}
+body:has(#login:not([hidden]))::before{content:'';position:absolute;top:0;left:0;right:0;aspect-ratio:2/3;background:url(fundo-entrada.jpg) center top/cover no-repeat;z-index:-2;animation:ffZoom 12s ease-out both}
+body:has(#login:not([hidden]))::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 380px,#0b1020cc 500px,#0b1020 640px);z-index:-1}
+body:has(#login:not([hidden])) header{justify-content:flex-start}
+body:has(#login:not([hidden])) header h1{font-size:34px;font-style:italic}
+body:has(#login:not([hidden])) header h1 b{color:#ff7a1a}
+#login:not([hidden]){margin-top:0;padding-top:min(90vw,350px)}
+#login h2{font-size:28px;margin:0 0 10px}
+#login input,#login button{min-height:46px;margin-top:0;margin-bottom:8px;padding-top:10px;padding-bottom:10px}
+#login input{background:#141c33e6}
+@keyframes ffZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){body:has(#login:not([hidden]))::before{animation:none}}
