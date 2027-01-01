@@ -148,7 +148,7 @@ $('por').onclick=()=>{const c=caixas().at(-1)||caixa(),linha=[$('ex').value,$('r
 $('quem').onchange=()=>carregar();
 // Vencimento: 30 dias corridos após o último pagamento
 function situacao(pago){
- if(!pago)return ['Sem pagamento registrado',false];
+ if(!pago)return ['Sem pagamento registrado',true];
  const v=new Date(pago+'T12:00');v.setDate(v.getDate()+30);
  const n=Math.round((v-new Date(dia(0)+'T12:00'))/864e5),d=v.toLocaleDateString('pt-BR');
  return n<0?['Mensalidade vencida em '+d,true]:[n?`Vence em ${d} (${n} dia${n>1?'s':''})`:'Vence hoje',n===0]}
@@ -238,7 +238,11 @@ async function alunos(){
    if(error||!data.length)return diz(error?error.message:'Não foi possível salvar o pagamento.');diz('Pagamento salvo.');alunos()};
   const q=el('input','');q.type='date';q.value=a.pago_em||'';q.max=dia(0);q.setAttribute('aria-label','Data do último pagamento');q.onchange=()=>pagar(q.value);
   const h=el('button','Pagou hoje');h.onclick=()=>pagar(dia(0));
-  d.append(t,b,q,h);return d}));
+  const f=el('select','');f.setAttribute('aria-label','Dias que faltam para vencer');
+  f.append(new Option('Dias que faltam…',''),...Array.from({length:30},(_,i)=>new Option((i+1)+(i?' dias':' dia'),i+1)));
+  f.onchange=()=>f.value&&pagar(dia(Number(f.value)-30));
+  const x=el('button','🎟️ Aula teste hoje (R$ 30)');x.className='alt';x.onclick=()=>{if(a.pago_em&&!situacao(a.pago_em)[0].startsWith('Mensalidade vencida'))return diz('Esse aluno já está em dia.');pagar(dia(-30))};
+  d.append(t,b,q,h,f,x);return d}));
  resumo(data);
  if(!data.length)$('alunos').textContent='Nenhum aluno cadastrado ainda.';
 }

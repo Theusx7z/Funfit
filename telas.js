@@ -4,7 +4,7 @@ const FR=['Descansar também é treino 😴','Semana nova, recorde novo 🔥','O
 const div=(c,h='')=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;return e};
 let cfg={valor:100,pix:''},lido;
 const reais=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const preso=()=>!!eu&&!eu.admin&&(eu.status==='bloq'||situacao(eu.pago_em)[0].startsWith('Mensalidade vencida'));
+const preso=()=>!!eu&&!eu.admin&&(eu.status==='bloq'||!eu.pago_em||situacao(eu.pago_em)[0].startsWith('Mensalidade vencida'));
 const hero=div('f','<h2></h2><span class="t"></span>'),grade=div('g'),aviso=div('pausa'),voltar=el('button','‹ Início');
 const inicio=div('inicio'),prof=div('inicio');prof.id='inicioProf';inicio.id='inicioAluno';voltar.id='voltar';voltar.className='alt';
 $('alunoTreinos').prepend(voltar,inicio);$('admin').prepend(prof);
@@ -47,7 +47,8 @@ function montar(){
  hero.querySelector('h2').textContent=`Bora, ${nome}!`;hero.querySelector('.t').textContent=FR[new Date().getDay()];
  const p=preso();
  aviso.innerHTML=`<h2>🔒 Box pausado</h2><p>Regularize sua pendência para voltar ao WOD.</p><strong>Mensalidade: ${reais(cfg.valor)}</strong>`;
- const r=el('button','Regularizar pendência');r.onclick=pix;aviso.append(r);
+ const r=el('button','Pagar mensalidade');r.onclick=()=>pix();
+ const at=el('button','🎟️ Aula teste (1 dia): '+reais(30));at.className='alt';at.onclick=()=>pix(30,'Aula teste');aviso.append(r,at);
  grade.classList.toggle('travada',p);
  grade.replaceChildren(
   tile('o',p?'🔒':'🏋️','Treino de hoje','Toque para ver',()=>p||lista(true)),
@@ -60,15 +61,15 @@ function montar(){
   tile('','👥','Alunos','Lista da turma',()=>ir(2,'alunos')),tile('v','💰','Mensalidade','Valor e Pix',()=>ir(2,'mens')));
  prof.replaceChildren(h,g)}
 // Pix copia e cola (padrão do Banco Central)
-function copiaCola(){
+function copiaCola(valor){
  const c=(i,v)=>i+String(v.length).padStart(2,'0')+v,limpo=(t,n)=>t.normalize('NFD').replace(/[^A-Za-z0-9 ]/g,'').slice(0,n).toUpperCase();
- const s=c('00','01')+c('26',c('00','br.gov.bcb.pix')+c('01',cfg.pix.trim()))+c('52','0000')+c('53','986')+c('54',Number(cfg.valor).toFixed(2))+c('58','BR')+c('59',limpo(cfg.recebedor||'FUNFIT',25))+c('60',limpo(cfg.cidade||'BRASIL',15))+c('62',c('05','***'))+'6304';
+ const s=c('00','01')+c('26',c('00','br.gov.bcb.pix')+c('01',cfg.pix.trim()))+c('52','0000')+c('53','986')+c('54',Number(valor).toFixed(2))+c('58','BR')+c('59',limpo(cfg.recebedor||'FUNFIT',25))+c('60',limpo(cfg.cidade||'BRASIL',15))+c('62',c('05','***'))+'6304';
  let k=0xffff;for(const ch of s){k^=ch.charCodeAt(0)<<8;for(let i=0;i<8;i++)k=(k&0x8000?(k<<1)^0x1021:k<<1)&0xffff}
  return s+k.toString(16).toUpperCase().padStart(4,'0')}
 const tela=el('dialog','');tela.id='pix';document.body.append(tela);
-function pix(){
- const cod=cfg.pix?copiaCola():'';
- tela.innerHTML=`<h2>Regularizar</h2><div class="card"><p>Mensalidade</p><h2>${reais(cfg.valor)}</h2><div id="qr">Pix ainda não configurado</div></div>`;
+function pix(valor=cfg.valor,nome='Mensalidade'){
+ const cod=cfg.pix?copiaCola(valor):'';
+ tela.innerHTML=`<h2>Regularizar</h2><div class="card"><p>${nome}</p><h2>${reais(valor)}</h2><div id="qr">Pix ainda não configurado</div></div>`;
  tela.showModal();
  if(cod&&window.qrcode){const q=qrcode(0,'M');q.addData(cod);q.make();$('qr').innerHTML=`<img alt="QR Code Pix" src="${q.createDataURL(5)}">`}else if(cod)$('qr').textContent='Use o copia e cola';
  if(cod){const t=el('textarea',cod);t.readOnly=true;t.rows=3;const b=el('button','Copiar código');b.onclick=async()=>{try{await navigator.clipboard.writeText(cod);b.textContent='Copiado ✓'}catch{t.select()}};tela.append(t,b)}

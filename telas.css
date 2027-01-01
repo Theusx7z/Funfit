@@ -72,3 +72,5 @@ body.prof #burger{display:flex}body.prof #sair,body.prof #admin>nav{display:none
 .painel{position:sticky;bottom:0;background:#0f162b;margin:12px -16px 0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid #2b365a}
 .painel input{margin:4px 0;padding:11px}
 #folha .ex{font-size:10px;overflow-wrap:anywhere}
+
+#alunos .aluno>select,#alunos .aluno>button:last-child{margin:0}#alunos .aluno>button:last-child{grid-column:1/-1}
