@@ -3,6 +3,7 @@ const VAPID='BCjSaktF0Ao1Gl9j3YtHPv4aZWUgAGTYB3_A8S7leDtx98aEYqBkHL-JQPa97D-ILai
 const dia=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv');
 const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
 let eu;
+const travar=(id,fn)=>$(id).onclick=async()=>{const b=$(id);if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){diz('Falhou. Confira a internet e tente de novo.')}finally{b.disabled=false}};
 // ===== PREENCHA AQUI =====
 const WHATS='5518996377806'; // WhatsApp do professor: 55 + DDD + número, só dígitos
 const HORARIOS='Seg a sex: (coloque os horários)\nSábado: (coloque o horário)';
@@ -41,7 +42,7 @@ async function iniciar(){
  if(error)return diz(error.message);
  eu={...data,email:session.user.email};$('olaNome').textContent=(eu.nome||'atleta').split(' ')[0];const ok=eu.status==='ok';
  $('espera').hidden=ok;telaInicial();$('aluno').hidden=!ok;$('admin').hidden=!eu.admin;
- if(ok){treinos();conferirAviso();resultados();if(!eu.admin){meus();carregarMinhasPresencas();abaAluno(0)}}if(ok&&!eu.admin){const [t,v]=situacao(eu.pago_em);$('venc').textContent=t;$('venc').className=v?'venc':''}if(eu.admin)aba(0);if(eu.admin){escolher(dia(1));alunos();quemVai()}
+ if(ok){treinos();conferirAviso();resultados();if(!eu.admin){meus();carregarMinhasPresencas();abaAluno(location.hash==='#turma'?1:0)}}if(ok&&!eu.admin){const [t,v]=situacao(eu.pago_em);$('venc').textContent=t;$('venc').className=v?'venc':''}if(eu.admin)aba(0);if(eu.admin){escolher(dia(1));alunos();quemVai()}
 }
 const CLASSICOS={
  Cindy:'O máximo de voltas em 20 min\n5 barras fixas\n10 flexões\n15 agachamentos',
@@ -176,7 +177,7 @@ async function treinos(){
  if(error)return diz(error.message);
  $('lista').replaceChildren(...data.flatMap(t=>separar(t.texto).map((x,i,todos)=>{const c=cartao(nomeDia(t.data)+(todos.length>1?`, treino ${i+1}`:''),x,true);
   return eu.admin?deslizavel(c,async()=>{if(confirm('Apagar este treino? Não dá para desfazer.')&&await apagarUm(t.data,'',x))carregar()}):c})));
- if(!data.length)$('lista').textContent='Nenhum treino publicado ainda.';
+ if(!data.length)$('lista').textContent='Nenhum treino da turma publicado ainda.';
 }
 // Presença salva no Supabase (tabela presencas), para o professor ver
 let minhasPres=new Map();
@@ -241,15 +242,16 @@ async function alunos(){
  resumo(data);
  if(!data.length)$('alunos').textContent='Nenhum aluno cadastrado ainda.';
 }
-$('entrar').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('senha').value});error?diz(error.message):(diz(''),iniciar())};
-$('criar').onclick=async()=>{if(!$('nome').value.trim())return diz('Preencha o nome.');
+travar('entrar',async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('senha').value});error?diz(error.message==='Invalid login credentials'?'E-mail ou senha incorretos.':error.message):(diz(''),iniciar())});
+travar('criar',async()=>{if(!$('nome').value.trim())return diz('Preencha o nome.');
+ if($('senha').value.length<6)return diz('A senha precisa de pelo menos 6 caracteres.');
  const {data,error}=await db.auth.signUp({email:$('email').value,password:$('senha').value,options:{data:{nome:$('nome').value.trim()}}});
- if(error)return diz(error.message);data.session?iniciar():diz('Confirme no seu e-mail e depois entre.')};
+ if(error)return diz(error.message);data.session?iniciar():diz('Confirme no seu e-mail e depois entre.')});
 $('sair').onclick=async()=>{const s=await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
  if(s){await db.from('inscricoes').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}
  await db.auth.signOut();location.reload()};
 $('data').onchange=carregar;
-$('salvar').onclick=async()=>{const quem=$('quem').value,data=$('data').value,texto=caixas().map(c=>c.value.trim()).filter(Boolean).join('\n---\n');
+travar('salvar',async()=>{const quem=$('quem').value,data=$('data').value,texto=caixas().map(c=>c.value.trim()).filter(Boolean).join('\n---\n');
  if(!data||(!texto&&!quem))return diz('Preencha o treino.');
  // nome do aviso: primeira linha dos treinos novos ou alterados
  const mudados=caixas().filter(c=>c.value.trim()&&c.value.trim()!==c.dataset.salvo.trim());
@@ -258,7 +260,7 @@ $('salvar').onclick=async()=>{const quem=$('quem').value,data=$('data').value,te
  const {error}=!texto?await t.delete().eq('aluno_id',quem).eq('data',data):await t.upsert(quem?{aluno_id:quem,data,texto}:{data,texto},quem?{onConflict:'aluno_id,data'}:undefined);
  diz(error?error.message:texto?'Treino publicado.':'Treino do aluno removido.');if(!error){caixas().forEach(c=>c.dataset.salvo=c.value.trim());treinos();publicados();quemVai();
   if(texto){diz('Treino publicado. Avisando os alunos…');const r=await db.functions.invoke('avisar-treino',{body:{aluno_id:quem||null,nome}});
-   diz(r.error?'Treino publicado, mas o aviso não foi enviado.':`Treino publicado. Aviso enviado para ${r.data.enviados} aparelho(s).`)}}};
+   diz(r.error?'Treino publicado, mas o aviso não foi enviado.':`Treino publicado. Aviso enviado para ${r.data.enviados} aparelho(s).`)}}});
 $('avisar').onclick=async()=>{try{
  if(!('PushManager' in window))return diz('No iPhone: Compartilhar > Adicionar à Tela de Início e abra pelo ícone.');
  if(await Notification.requestPermission()!=='granted')return diz(Notification.permission==='denied'?'As notificações estão bloqueadas. Apague o ícone do FunFit, adicione de novo à Tela de Início e toque em Permitir.':'Toque no botão de novo e escolha Permitir.');
@@ -270,10 +272,10 @@ function selecionarModo(m){modoTimer=m;limite=MODOS[m].seg;soma=0;cicloTimer=0;p
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>selecionarModo(b.dataset.mode));
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const passado=()=>Math.floor((soma+(inicio?Date.now()-inicio:0))/1000);
-function mostrar(){const p=passado();$('relogio').textContent=mmss(limite?Math.max(limite-p,0):p);if(modoTimer==='tabata'&&inicio){const fase=Math.floor(p/30)%2?'Descanso':'Esforço';$('timerInfo').textContent=`TABATA • ${fase} • Ciclo ${Math.min(8,Math.floor(p/30)+1)} de 8`}if(limite&&p>=limite&&inicio){parar();$('timerInfo').textContent='Tempo concluído! Bom trabalho. 💪';if(navigator.vibrate)navigator.vibrate([180,80,180])}}
+function mostrar(){const p=passado();$('relogio').textContent=mmss(limite?Math.max(limite-p,0):p);if(modoTimer==='tabata'&&inicio){const fase=p%30<20?'Esforço':'Descanso';$('timerInfo').textContent=`TABATA • ${fase} • Ciclo ${Math.min(8,Math.floor(p/30)+1)} de 8`}if(limite&&p>=limite&&inicio){parar();$('timerInfo').textContent='Tempo concluído! Bom trabalho. 💪';if(navigator.vibrate)navigator.vibrate([180,80,180])}}
 function parar(){if(inicio)soma+=Date.now()-inicio;inicio=0;clearInterval(tique);$('play').textContent='Iniciar';mostrar()}
 function zerar(){parar();soma=0;mostrar();if(modoTimer==='tabata')$('timerInfo').textContent=MODOS.tabata.info}
-$('play').onclick=()=>{if(inicio){parar();if(!limite)$('rvalor').value=mmss(passado());return}inicio=Date.now();$('play').textContent='Parar';tique=setInterval(mostrar,250)};
+$('play').onclick=()=>{if(inicio){parar();if(!limite)$('rvalor').value=mmss(passado());return}if(limite&&passado()>=limite)soma=0;inicio=Date.now();$('play').textContent='Parar';tique=setInterval(mostrar,250)};
 $('zerar').onclick=zerar;$('treino').onclose=parar;
 // Resultados e recordes
 let meusR=[];
@@ -296,10 +298,10 @@ function preparar(titulo,texto){selecionarModo('livre');zerar();const m=texto.ma
  $('rnome').value=CLASSICOS[titulo]?titulo:'';$('rvalor').value=$('aviso').textContent='';
  $('nomes').replaceChildren(...[...Object.keys(CLASSICOS),...EXERCICIOS].map(n=>new Option(n)));resultados()}
 $('rnome').oninput=historico;
-$('gravar').onclick=async()=>{const n=$('rnome').value.trim(),v=$('rvalor').value.trim().replace(',','.'),t=v.match(/^(\d+):([0-5]\d)$/),valor=t?+t[1]*60+ +t[2]:Number(v);
+travar('gravar',async()=>{const n=$('rnome').value.trim(),v=$('rvalor').value.trim().replace(',','.'),t=v.match(/^(\d+):([0-5]\d)$/),valor=t?+t[1]*60+ +t[2]:Number(v);
  if(!n||!(valor>0))return $('aviso').textContent='Preencha o nome e um resultado como 5:32 ou 60.';
  const {error}=await db.from('resultados').insert({nome:grupo(n)[0]?.nome||n,valor,tipo:t?'tempo':'numero'});
- $('aviso').textContent=error?error.message:'Resultado salvo.';if(!error){$('rvalor').value='';resultados()}};
+ $('aviso').textContent=error?error.message:'Resultado salvo.';if(!error){$('rvalor').value='';resultados()}});
 $('apagar').onclick=async()=>{const r=grupo($('rnome').value).at(-1);const {error}=await db.from('resultados').delete().eq('id',r.id);error?$('aviso').textContent=error.message:resultados()};
 // Senha
 $('esqueci').onclick=async()=>{if(!$('email').value)return diz('Digite seu e-mail.');
@@ -412,3 +414,8 @@ async function apagarUm(data,quem,texto){
  const r=await filtra(l.length?db.from(tabela).update({texto:l.join('\n---\n')}):db.from(tabela).delete()).select();
  if(r.error||!r.data.length)return diz(r.error?r.error.message:'Nada foi apagado. Confira a permissão no banco.'),false;
  treinos();publicados();quemVai();diz('Treino apagado.');return true}
+
+// Enter entra na conta; tocar no aviso abre "Minha turma"
+['email','senha'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('entrar').click()}));
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='#turma'&&eu&&!eu.admin&&eu.status==='ok'){$('treino').close();abaAluno(1)}});
+let someMsg;new MutationObserver(()=>{clearTimeout(someMsg);someMsg=setTimeout(()=>diz(''),6000)}).observe($('msg'),{childList:true});
