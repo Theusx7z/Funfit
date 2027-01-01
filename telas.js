@@ -10,7 +10,9 @@ const inicio=div('inicio'),prof=div('inicio');prof.id='inicioProf';inicio.id='in
 $('alunoTreinos').prepend(voltar,inicio);$('admin').prepend(prof);
 function tile(c,i,t,s,fn){const b=el('button','');b.className='q '+c;b.innerHTML=`<i>${i}</i><span><strong>${t}</strong>${s}</span>`;b.onclick=fn;return b}
 const lista=v=>{$('alunoTreinos').classList.toggle('lista',v);ajustar();scrollTo(0,0)};voltar.onclick=()=>lista(false);
-const ir=(n,id)=>{abas[n].click();if(id)setTimeout(()=>$(id).scrollIntoView(),300)};
+const ir=(n,v)=>{if(v)pagina(v);abas[n].click();scrollTo(0,0)};
+const TITULOS={alunos:['Sua turma','Quem treina com você 💪'],quem:['Quem vai','Presenças da turma ✅'],mens:['Mensalidade','Valor e Pix do box 💰']};
+function pagina(v){$('gente').dataset.v=v;const [t,s]=TITULOS[v];banner.innerHTML=`<h2>${t}</h2><span class="t">${s}</span>`}
 abas[0].textContent='Início';
 abas[0].addEventListener('click',()=>setTimeout(ajustar));
 function montar(){
@@ -27,8 +29,8 @@ function montar(){
   tile('v','💬','Professor','Chamar no WhatsApp',()=>open('https://wa.me/'+WHATS)));
  inicio.replaceChildren(...(p?[aviso]:[]),hero,grade);
  const h=div('f','<h2>Fala, Professor!</h2><span class="t">Bora fazer essa turma suar 🔥</span>'),g=div('g');
- g.append(tile('o','📝','Publicar treino','Monte o desafio',()=>ir(1)),tile('y','✅','Quem vai','Ver presenças',()=>ir(2,'quemvai')),
-  tile('','👥','Alunos','Lista da turma',()=>ir(2,'alunos')),tile('','⏳','Liberações','Valor e pagamentos',()=>ir(2,'valorBox')));
+ g.append(tile('o','📝','Publicar treino','Monte o desafio',()=>ir(1)),tile('y','✅','Quem vai','Ver presenças',()=>ir(2,'quem')),
+  tile('','👥','Alunos','Lista da turma',()=>ir(2,'alunos')),tile('v','💰','Mensalidade','Valor e Pix',()=>ir(2,'mens')));
  prof.replaceChildren(h,g)}
 // Pix copia e cola (padrão do Banco Central)
 function copiaCola(){
@@ -46,13 +48,23 @@ function pix(){
  const v=el('button','Voltar');v.className='alt';v.onclick=()=>tela.close();tela.append(el('p','Depois de pagar, o professor confirma e libera seu acesso.'),v)}
 // Valor e chave Pix (professor)
 const box=div('card','<h3>Mensalidade e Pix</h3>');box.id='valorBox';
-const campo=(p,t='text')=>{const i=el('input','');i.placeholder=p;i.type=t;box.append(i);return i};
-const fv=campo('Valor (R$)','number'),fp=campo('Chave Pix'),fn=campo('Nome de quem recebe'),fc=campo('Cidade'),salvar=el('button','Salvar');box.append(salvar);$('gente').prepend(box);
+const campo=(p,t='text')=>{const i=el('input','');i.placeholder=p;i.type=t;i.setAttribute('aria-label',p);box.append(el('label',p),i);return i};
+const fv=campo('Valor (R$)','number'),fp=campo('Chave Pix'),fn=campo('Nome de quem recebe'),fc=campo('Cidade'),salvar=el('button','Salvar'),ver=el('button','📱 Ver como o aluno vê');ver.className='alt';ver.onclick=()=>pix();box.append(salvar,ver);
+const banner=div('banner'),topo=div('valor');$('gente').prepend(banner,topo,box);
+const mostrar=()=>topo.innerHTML=`<b>Valor por mês</b><strong>${reais(cfg.valor)}</strong>`;
+// menu dos três risquinhos (professor)
+const burger=el('button','');burger.id='burger';burger.setAttribute('aria-label','Abrir menu');burger.innerHTML='<i></i><i></i><i></i>';document.querySelector('header').append(burger);
+const menu=el('dialog','');menu.id='menu';document.body.append(menu);
+const capa=div('capa-menu','<h2>Fala, Professor!</h2><span class="t">Pra onde vamos? 🔥</span>'),x=el('button','✕'),itens=div('itens');x.className='x';x.setAttribute('aria-label','Fechar menu');x.onclick=()=>menu.close();capa.append(x);
+const item=(c,i,t,s,fn)=>tile(c,i,t,s,()=>{menu.close();fn()});
+const fora=el('button','Sair da conta');fora.className='fora';fora.onclick=()=>{menu.close();$('sair').click()};
+itens.append(item('o larga','📝','Publicar treino','Monte o desafio',()=>ir(1)),item('','🏠','Início','Tela principal',()=>ir(0)),item('y','✅','Quem vai','Presenças',()=>ir(2,'quem')),item('','👥','Alunos','Sua turma',()=>ir(2,'alunos')),item('v','💰','Mensalidade','Valor e Pix',()=>ir(2,'mens')),fora);
+menu.append(capa,itens);burger.onclick=()=>menu.showModal();pagina('alunos');
 salvar.onclick=async()=>{const n={valor:Number(fv.value),pix:fp.value.trim(),recebedor:fn.value.trim(),cidade:fc.value.trim()};
  if(!(n.valor>0))return diz('Informe o valor.');
  const {data,error}=await db.from('config').update(n).eq('id',1).select();
- if(error||!data.length)return diz('Não salvou. Rode o 3-valor.sql no Supabase.');cfg=data[0];diz('Salvo.')};
-async function ler(){lido=true;const {data}=await db.from('config').select('*').eq('id',1).maybeSingle();if(data)cfg=data;fv.value=cfg.valor;fp.value=cfg.pix||'';fn.value=cfg.recebedor||'';fc.value=cfg.cidade||'';montar();ajustar()}
+ if(error||!data.length)return diz('Não salvou. Rode o 3-valor.sql no Supabase.');cfg=data[0];mostrar();diz('Salvo.')};
+async function ler(){lido=true;const {data}=await db.from('config').select('*').eq('id',1).maybeSingle();if(data)cfg=data;fv.value=cfg.valor;fp.value=cfg.pix||'';fn.value=cfg.recebedor||'';fc.value=cfg.cidade||'';mostrar();montar();ajustar()}
 // quem está com pendência entra, mas não navega
 $('navAluno').addEventListener('click',e=>{if(preso()){e.stopPropagation();diz('Regularize sua pendência para acessar.')}},true);
 const esconder=(e,v)=>{if(e.hidden!==v)e.hidden=v};
@@ -65,6 +77,9 @@ function ajustar(){
   $('alunoTreinos').classList.toggle('admin',!!eu.admin);
   const emCasa=eu.admin?!$('aluno').hidden:!$('alunoTreinos').hidden&&!$('alunoTreinos').classList.contains('lista');
   esconder(prof,!(eu.admin&&emCasa));casa=!$('aluno').hidden&&emCasa||eu.admin&&emCasa}
- document.body.classList.toggle('fixo',login||casa)}
+ document.body.classList.toggle('fixo',login||casa);
+ document.body.classList.toggle('prof',!!eu?.admin&&!$('app').hidden)}
+// tela parada: sem puxar para cima e para baixo
+document.addEventListener('touchmove',e=>{if(document.body.classList.contains('fixo')&&!e.target.closest('dialog,textarea')&&document.activeElement?.tagName!=='INPUT')e.preventDefault()},{passive:false});
 new MutationObserver(ajustar).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});ajustar();
 })();

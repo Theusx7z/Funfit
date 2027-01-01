@@ -20,3 +20,31 @@ body.fixo #pedir{padding:0;margin:0 0 8px;background:none;border:0}body.fixo #pe
 body.fixo{box-sizing:border-box;padding-bottom:12px!important;margin-top:0;margin-bottom:0}html:has(body.fixo){overflow:hidden}
 body.fixo #aluno:has(>#alunoTreinos.admin){flex:0}#alunoTreinos.admin~nav{display:none}
 .inicio:has(.pausa) .f{display:none}
+
+/* tela parada */
+body.fixo{position:fixed!important;top:0;left:0;right:0;width:100%;margin:0 auto!important;overscroll-behavior:none}
+html,body{overscroll-behavior:none}
+.inicio{padding-bottom:calc(env(safe-area-inset-bottom) + 70px)}
+body.prof .inicio{padding-bottom:env(safe-area-inset-bottom)}
+/* menu do professor */
+#burger{display:none;width:46px;height:46px;padding:0;margin:0;background:#151d35;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#burger i{width:22px;height:3px;border-radius:2px;background:#fff}
+body.prof #burger{display:flex}body.prof #sair,body.prof #admin>nav{display:none}
+#menu{padding:0;overflow-y:auto;overscroll-behavior:contain}
+.capa-menu{position:relative;height:290px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:18px;background:linear-gradient(transparent 55%,#0b1020),url(fundo-treinos.jpg) center 20%/cover}
+.capa-menu h2,.banner h2{margin:0;font:italic 900 28px system-ui;text-transform:uppercase}
+.capa-menu .t,.banner .t{align-self:flex-start;background:#ff7a1a;color:#0b1020;font-weight:800;font-size:13px;padding:6px 10px;border-radius:10px;transform:rotate(-2deg)}
+.capa-menu .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;width:46px;padding:0;background:#0b1020cc;color:#fff}
+.itens{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.itens .q{min-height:112px;margin:0;border-radius:22px;padding:13px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;font-size:12px;background:#182240;color:#fff}
+.itens .q i{font-style:normal;font-size:28px}.itens .q strong{display:block;font-size:17px}
+.itens .q.o{background:#ff7a1a;color:#0b1020}.itens .q.y{background:#ffc400;color:#0b1020}.itens .q.v{background:#17a655}.itens .larga{grid-column:1/-1}
+.itens .fora{grid-column:1/-1;background:none;color:#ff9a9a}
+/* páginas do professor */
+.banner{height:300px;margin:0 -16px 14px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:linear-gradient(transparent 55%,#0b1020),url(foto-alunos.jpg) center 30%/cover}
+#gente[data-v=quem] .banner{background-image:linear-gradient(transparent 55%,#0b1020),url(foto-quemvai.jpg)}
+#gente[data-v=mens] .banner{background-image:linear-gradient(transparent 60%,#0b1020),url(foto-mensalidade.jpg);background-position:center 18%}
+#gente[data-v=quem]>:not(.banner,#quemvai),#gente[data-v=mens]>:not(.banner,.valor,#valorBox),#gente[data-v=alunos]>:is(.valor,#valorBox,#quemvai){display:none!important}
+.valor{border-radius:24px;padding:16px 18px;margin-bottom:12px;background:linear-gradient(135deg,#ff7a1a,#ffc400);color:#0b1020}.valor strong{display:block;font:italic 900 40px system-ui}
+#valorBox label{display:block;margin-top:8px;font-size:13px;color:#aab5d0}
+#alunos .aluno{display:grid;grid-template-columns:1fr 1fr;gap:8px}#alunos .aluno>div{grid-column:1/-1}#alunos .aluno>button,#alunos .aluno>input{width:100%;margin:0}#alunos .aluno>button:last-child{grid-column:1/-1}
