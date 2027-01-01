@@ -1,0 +1,2 @@
+.reacoes{display:flex;gap:8px;margin-top:6px}.reacoes button{width:auto;min-height:36px;margin:0;padding:6px 14px;border-radius:30px;background:#151d35;color:#eef2ff;border:1px solid #33416a}.reacoes button.on{background:#ff7a1a;color:#0b1020}
+#turma .chips button.on{background:#eef2ff;color:#0b1020}.duelo{background:#151d35;border-radius:16px;padding:12px;margin-bottom:8px}
