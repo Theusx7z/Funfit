@@ -35,6 +35,10 @@ async function lerMes(){const ini=dia(0).slice(0,8)+'01';
 const [aA,agua]=bloco('Lembrete de água');$('turma').append(aA);
 async function lerAgua(){const {data,error}=await db.from('agua').select('aluno_id').eq('aluno_id',eu.id);if(error)return agua.textContent=error.message;const ligado=data.length>0;
  agua.replaceChildren(el('p',ligado?'Ligado: a cada 2 horas, das 8h às 20h.':'Desligado.'),botao(ligado?'Desligar':'Ligar',async()=>ok(ligado?await db.from('agua').delete().eq('aluno_id',eu.id):await db.from('agua').insert({aluno_id:eu.id}),lerAgua)))}
-const pres=presencas;presencas=async()=>{await pres();lerDica();lerPesquisa();lerConq();lerMes();lerAgua()};
-const quem=quemVai;quemVai=async()=>{await quem();if(eu?.admin){lerDica();lerPesquisa();lerConq()}};
+const [sA,som]=bloco('Playlist da turma'),[sP,somP]=bloco('Playlist da turma','so-quem');$('turma').prepend(sA);$('gente').append(sP);
+for(const box of [som,somP]){const t=campo('O que você está ouvindo?'),l=campo('Cole o link do Spotify');box.before(t,l,botao('Adicionar',async()=>{const titulo=t.value.trim(),link=l.value.match(/https:\/\/(open\.spotify\.com|spotify\.link)\/\S+/)?.[0];if(!titulo||!link)return diz('Escreva o nome e cole um link do Spotify.');ok(await db.from('musicas').insert({titulo,link}),()=>{t.value=l.value='';lerSom()})}))}
+async function lerSom(){const {data,error}=await db.from('musicas').select('*').order('id',{ascending:false}).limit(20);
+ for(const box of [som,somP]){box.replaceChildren(...(data||[]).map(m=>{const p=el('p',''),a=el('a','🎵 '+m.titulo);a.href=m.link;a.target='_blank';a.rel='noopener';p.append(a,` (${m.nome}) `);if(eu.admin||m.aluno_id===eu.id)p.append(botao('Apagar',async()=>ok(await db.from('musicas').delete().eq('id',m.id),lerSom)));return p}));if(error||!data.length)box.textContent=error?error.message:'Ninguém adicionou ainda.'}}
+const pres=presencas;presencas=async()=>{await pres();lerDica();lerPesquisa();lerConq();lerMes();lerAgua();lerSom()};
+const quem=quemVai;quemVai=async()=>{await quem();if(eu?.admin){lerDica();lerPesquisa();lerConq();lerSom()}};
 })();

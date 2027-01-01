@@ -2,7 +2,7 @@
 const AULAS=['06:00','18:00','19:00']; // troque pelos horários confirmados
 const bloco=(classe,titulo)=>{const c=el('div','');c.className='card '+classe;const corpo=el('div','');c.append(el('h3',titulo),corpo);return [c,corpo]};
 const botao=(t,fn)=>{const b=el('button',t);b.onclick=fn;return b};
-const css=el('style','#gente:not([data-v=quem]) .so-quem,#gente:not([data-v=alunos]) .so-alunos{display:none}#gente[data-v=quem]>.so-quem{display:block!important}');document.head.append(css);
+const css=el('style','#gente:not([data-v=quem]) .so-quem,#gente:not([data-v=alunos]) .so-alunos{display:none}#gente#gente[data-v=quem]>.so-quem{display:block!important}');document.head.append(css);
 const [mA,mural]=bloco('','Mural do professor'),[rA,rank]=bloco('','Ranking de hoje'),[mP,muralP]=bloco('so-quem','Mural'),[rP,rankP]=bloco('so-quem','Ranking de hoje'),[sP,sumidos]=bloco('so-alunos','Sem confirmar há 7 dias');
 $('presencas').before(mA);$('presencas').after(rA);$('gente').append(mP,rP,sP);
 
