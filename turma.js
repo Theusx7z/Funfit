@@ -38,7 +38,11 @@ async function lerAgua(){const {data,error}=await db.from('agua').select('aluno_
 const [sA,som]=bloco('Playlist da turma'),[sP,somP]=bloco('Playlist da turma','so-quem');$('turma').prepend(sA);$('gente').append(sP);
 for(const box of [som,somP]){const t=campo('O que você está ouvindo?'),l=campo('Cole o link do Spotify');box.before(t,l,botao('Adicionar',async()=>{const titulo=t.value.trim(),link=l.value.match(/https:\/\/(open\.spotify\.com|spotify\.link)\/\S+/)?.[0];if(!titulo||!link)return diz('Escreva o nome e cole um link do Spotify.');ok(await db.from('musicas').insert({titulo,link}),()=>{t.value=l.value='';lerSom()})}))}
 async function lerSom(){const {data,error}=await db.from('musicas').select('*').order('id',{ascending:false}).limit(20);
- for(const box of [som,somP]){box.replaceChildren(...(data||[]).map(m=>{const p=el('p',''),a=el('a','🎵 '+m.titulo);a.href=m.link;a.target='_blank';a.rel='noopener';p.append(a,` (${m.nome}) `);if(eu.admin||m.aluno_id===eu.id)p.append(botao('Apagar',async()=>ok(await db.from('musicas').delete().eq('id',m.id),lerSom)));return p}));if(error||!data.length)box.textContent=error?error.message:'Ninguém adicionou ainda.'}}
+ for(const box of [som,somP]){box.replaceChildren(...(data||[]).map(m=>{const p=el('div',''),a=el('a','▶'),n=el('div','');p.style.cssText='display:flex;align-items:center;gap:12px;margin-top:14px';
+ a.href=m.link;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Abrir no Spotify: '+m.titulo);a.style.cssText='flex:none;width:44px;height:44px;border-radius:50%;background:#1ed760;color:#0b1020;display:grid;place-items:center;text-decoration:none;font-size:18px';
+ const t=el('b',m.titulo),q=el('div',m.nome||'');q.style.cssText='font-size:13px;opacity:.65';n.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';n.append(t,q);p.append(a,n);
+ if(eu.admin||m.aluno_id===eu.id){const x=botao('✕',async()=>ok(await db.from('musicas').delete().eq('id',m.id),lerSom));x.setAttribute('aria-label','Apagar');x.style.cssText='flex:none;width:40px;margin:0;padding:8px;background:transparent;color:inherit';p.append(x)}
+ return p}));if(error||!data.length)box.textContent=error?error.message:'Ninguém adicionou ainda.'}}
 const pres=presencas;presencas=async()=>{await pres();lerDica();lerPesquisa();lerConq();lerMes();lerAgua();lerSom()};
 const quem=quemVai;quemVai=async()=>{await quem();if(eu?.admin){lerDica();lerPesquisa();lerConq();lerSom()}};
 })();
