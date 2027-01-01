@@ -1,0 +1,40 @@
+(()=>{
+const bloco=(titulo,classe='')=>{const c=el('div','');c.className='card '+classe;const corpo=el('div','');c.append(el('h3',titulo),corpo);return [c,corpo]};
+const botao=(t,fn)=>{const b=el('button',t);b.onclick=fn;return b};
+const campo=dica=>{const i=el('input','');i.placeholder=dica;return i};
+const ok=(r,depois)=>r.error?diz(r.error.message):depois();
+const [dA,dica]=bloco('Dica do dia e música'),[pA,pesq]=bloco('Pesquisa rápida'),[cA,conq]=bloco('Mural de conquistas'),[rA,retro]=bloco('Seu mês');
+$('presencas').before(dA);$('turma').append(pA,cA,rA);
+const [dP,dicaP]=bloco('Dica e música','so-quem'),[pP,pesqP]=bloco('Pesquisa rápida','so-quem'),[cP,conqP]=bloco('Mural de conquistas','so-quem');
+$('gente').append(dP,pP,cP);
+
+const fd=campo('Dica do dia'),fm=campo('Link da música (https://...)');
+dicaP.before(fd,fm,botao('Salvar',async()=>{const m=fm.value.trim();if(m&&!m.startsWith('https://'))return diz('O link precisa começar com https://');ok(await db.from('destaque').update({dica:fd.value.trim(),musica:m}).eq('id',1),()=>{diz('Salvo.');lerDica()})}));
+async function lerDica(){const {data}=await db.from('destaque').select('*').eq('id',1).maybeSingle();
+ for(const box of [dica,dicaP]){box.replaceChildren(el('p',data?.dica||'Sem dica hoje.'));if(data?.musica?.startsWith('https://')){const a=el('a','🎵 Ouvir a música do treino');a.href=data.musica;a.target='_blank';a.rel='noopener';box.append(a)}}
+ if(eu.admin){fd.value=data?.dica||'';fm.value=data?.musica||''}}
+
+const fq=campo('Pergunta'),fo=campo('Opções separadas por vírgula');
+pesqP.before(fq,fo,botao('Criar pesquisa',async()=>{const opcoes=fo.value.split(',').map(x=>x.trim()).filter(Boolean);if(!fq.value.trim()||opcoes.length<2)return diz('Escreva a pergunta e 2 opções.');ok(await db.from('pesquisas').insert({pergunta:fq.value.trim(),opcoes}),()=>{fq.value=fo.value='';lerPesquisa()})}));
+async function lerPesquisa(){const box=eu.admin?pesqP:pesq;
+ const {data}=await db.from('pesquisas').select('*').order('id',{ascending:false}).limit(1);const p=data?.[0];
+ if(!p)return box.textContent='Nenhuma pesquisa.';
+ const v=(await db.from('votos').select('*').eq('pesquisa_id',p.id)).data||[];
+ box.replaceChildren(el('p',p.pergunta),...p.opcoes.map((o,n)=>{if(eu.admin)return el('p',`${o}: ${v.filter(x=>x.opcao===n).length}`);
+  return botao((v.some(x=>x.opcao===n)?'✅ ':'')+o,async()=>ok(await db.from('votos').upsert({pesquisa_id:p.id,aluno_id:eu.id,opcao:n}),lerPesquisa))}))}
+
+const fc=campo('Ex.: primeira barra sozinho!');
+conq.before(fc,botao('Compartilhar',async()=>{const texto=fc.value.trim();if(texto)ok(await db.from('conquistas').insert({texto}),()=>{fc.value='';lerConq()})}));
+async function lerConq(){const {data}=await db.from('conquistas').select('*').order('id',{ascending:false}).limit(10);
+ for(const box of [conq,conqP]){box.replaceChildren(...(data||[]).map(c=>{const p=el('p',`🏆 ${c.nome}: ${c.texto} `);if(eu.admin||c.aluno_id===eu.id)p.append(botao('Apagar',async()=>ok(await db.from('conquistas').delete().eq('id',c.id),lerConq)));return p}));if(!data?.length)box.textContent='Nenhuma conquista ainda.'}}
+
+async function lerMes(){const ini=dia(0).slice(0,8)+'01';
+ const [p,r,c]=await Promise.all([db.from('presencas').select('data').eq('aluno_id',eu.id).eq('vai',true).gte('data',ini).lte('data',dia(0)),db.from('placar').select('data').eq('aluno_id',eu.id).gte('data',ini),db.from('conquistas').select('id').eq('aluno_id',eu.id).gte('criado_em',ini)]);
+ retro.textContent=p.error||r.error||c.error?'Não foi possível carregar.':`${p.data.length} presenças confirmadas, ${r.data.length} resultados no ranking e ${c.data.length} conquistas.`}
+
+const [aA,agua]=bloco('Lembrete de água');$('turma').append(aA);
+async function lerAgua(){const {data,error}=await db.from('agua').select('aluno_id').eq('aluno_id',eu.id);if(error)return agua.textContent=error.message;const ligado=data.length>0;
+ agua.replaceChildren(el('p',ligado?'Ligado: a cada 2 horas, das 8h às 20h.':'Desligado.'),botao(ligado?'Desligar':'Ligar',async()=>ok(ligado?await db.from('agua').delete().eq('aluno_id',eu.id):await db.from('agua').insert({aluno_id:eu.id}),lerAgua)))}
+const pres=presencas;presencas=async()=>{await pres();lerDica();lerPesquisa();lerConq();lerMes();lerAgua()};
+const quem=quemVai;quemVai=async()=>{await quem();if(eu?.admin){lerDica();lerPesquisa();lerConq()}};
+})();
