@@ -57,3 +57,18 @@ body.prof #burger{display:flex}body.prof #sair,body.prof #admin>nav{display:none
 #menu .itens .q{min-height:0;height:min(104px,12.5vh)}
 #menu .itens .fora{min-height:40px;padding:8px}
 .marca{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:18px;font:italic 900 38px system-ui;letter-spacing:-1px;text-shadow:0 2px 12px #000}.marca b{color:#ff7a1a}
+
+/* publicar em partes e exercícios */
+.banner.pubcapa{background-image:linear-gradient(transparent 55%,#0b1020),url(foto-publicar.jpg);background-position:center 22%}
+#pub:not(.tem) #caixas{display:none}
+.partes{display:grid;gap:10px;margin:10px 0}
+.parte{display:flex;align-items:center;gap:12px;margin:0;text-align:left;background:#151d35;color:#eef2ff;border:1px solid #2b365a;border-radius:20px;font-size:13px}
+.parte i{font-style:normal;font-size:26px}.parte span{flex:1}.parte strong{display:block;font-size:17px}.parte>b{font-size:28px;color:#ff7a1a}
+#folha{overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}
+#folha .x{float:right;width:46px;padding:0;margin:0}#folha h2{margin:8px 0}
+.grupo-ex h3{margin:12px 0 6px;font-size:14px;color:#ff7a1a}.grupo-ex>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#folha .ex{margin:0;padding:4px;min-width:0;background:#151d35;color:#eef2ff;font-size:11px;line-height:1.2;border-radius:14px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent}
+#folha .ex.sel{border-color:#ff7a1a}#folha .figura{flex:none;width:100%;height:64px}
+.painel{position:sticky;bottom:0;background:#0f162b;margin:12px -16px 0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid #2b365a}
+.painel input{margin:4px 0;padding:11px}
+#folha .ex{font-size:10px;overflow-wrap:anywhere}
